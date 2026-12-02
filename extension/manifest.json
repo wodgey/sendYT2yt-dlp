@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "Send YouTube link to yt-dlp",
+  "version": "1.0.0",
+  "description": "Send a right-clicked YouTube link to the existing Windows yt-dlp batch file.",
+  "permissions": [
+    "contextMenus",
+    "nativeMessaging"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sendyt2ytdlp@wodgey.github.io",
+      "strict_min_version": "109.0"
+    }
+  }
+}

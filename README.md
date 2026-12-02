@@ -1,0 +1,78 @@
+# sendYT2yt-dlp
+
+A Firefox extension that adds a right-click menu item to YouTube links and hands the link to your own yt-dlp batch file on Windows.
+
+It does not download anything itself and never modifies your batch file, so you keep whatever format menu, folders and post-processing you already have.
+
+## How it works
+
+1. Right-click a YouTube link in Firefox and choose **Send to yt-dlp (choose download type)**.
+2. The extension sends the URL to a small native-messaging host, `SendYtNativeHost.exe`.
+3. The host validates the URL and starts your batch file in its own console window, passing the URL as the first argument (`%~1`).
+
+## Requirements
+
+- Windows 10 or 11, x64
+- Firefox
+- yt-dlp (plus ffmpeg if your script merges or converts)
+- A batch file that takes the URL as its first argument
+- To build from source: the .NET 9 SDK (the published host is self-contained and needs no .NET install)
+
+A minimal batch file looks like this:
+
+    @echo off
+    yt-dlp --no-playlist -P "%USERPROFILE%\Videos" "%~1"
+    pause
+
+## Install
+
+1. Build the host (skip this if you downloaded a release):
+
+        dotnet publish native-host\SendYtNativeHost.csproj -c Release -r win-x64 --self-contained true -o native-host\publish
+
+2. Run the installer from the project folder. A file picker opens so you can choose your batch file:
+
+        powershell -NoProfile -ExecutionPolicy Bypass -File install-host.ps1
+
+   To skip the picker, pass `-BatPath "C:\path\to\your.bat"`.
+
+3. Load the extension in Firefox: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `extension\manifest.json`.
+
+Temporary add-ons are removed when Firefox restarts. For a permanent install, the extension has to be signed by Mozilla (a free unlisted submission on addons.mozilla.org), then installed from the signed `.xpi`. Developer Edition, Nightly and ESR can instead disable the signature requirement.
+
+The installer works per user (no administrator rights). It copies the host to `%LOCALAPPDATA%\sendYT2yt_dlp_native`, writes `config.json` there with your batch file path, and registers the host under `HKCU\Software\Mozilla\NativeMessagingHosts\com.sendyt2ytdlp`.
+
+## Usage
+
+Right-click a link to a YouTube video (`youtube.com`, `www.youtube.com`, `m.youtube.com` or `youtu.be`) and choose **Send to yt-dlp (choose download type)**. Your batch file opens in its own window.
+
+## Changing the batch file
+
+Run the installer again and pick the new file. Your previous batch file is never touched.
+
+## Security
+
+- Only `http` and `https` links on the four YouTube hosts above are accepted.
+- The URL is normalised and checked against a strict character allowlist before it is passed to `cmd.exe`, so a crafted link cannot inject commands.
+- The host reads only the URL from Firefox's message. The batch file path comes from your local `config.json`.
+- Nothing is sent over the network by this project, and it needs no administrator rights.
+- The host executable is unsigned, so Windows SmartScreen may warn the first time it runs.
+
+## Troubleshooting
+
+- **No menu item:** it only appears on links to the hosts listed above. Check that the extension is loaded in `about:debugging`, and that you are not in a private window (temporary add-ons don't run there by default).
+- **See what happened:** in `about:debugging`, click **Inspect** on the extension and open its Console. Lines starting with `[sendYT]` show the URL sent and the host's reply.
+- **`Native host configuration not found`:** run the installer again.
+- **`Configured batch file not found`:** the batch file was moved or renamed; run the installer again and pick it.
+- **`Unsupported YouTube URL`:** the link was not on an accepted YouTube host.
+- **The console window opens and closes at once:** run your batch file by hand with a URL to see its error.
+
+## Uninstall
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File uninstall-host.ps1
+
+This removes the registry entry and the installed host folder. It never deletes your batch file, and it refuses to run if your batch file lives inside the install folder. Then remove the extension in `about:addons`.
+
+## License
+
+MIT. See `LICENSE`.
