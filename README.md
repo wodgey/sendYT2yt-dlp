@@ -73,6 +73,10 @@ Run the installer again and pick the new file. Your previous batch file is never
 
 This removes the registry entry and the installed host folder. It never deletes your batch file, and it refuses to run if your batch file lives inside the install folder. Then remove the extension in `about:addons`.
 
+## Examples
+
+`examples/adb_push_Download.bat` is an optional companion script that is not needed by the extension. It copies a finished download to an Android phone over adb, picks the phone folder from the file type (Movies, Music, Audiobooks or Download) and cleans the file name first. Your own batch file can call it after a download, for example with yt-dlp's `--exec "after_move:C:\path\to\adb_push_Download.bat {}"`. It needs adb on your PATH and USB debugging enabled on the phone.
+
 ## License
 
 MIT. See `LICENSE`.
