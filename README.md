@@ -13,7 +13,7 @@ It does not download anything itself and never modifies your batch file, so you 
 ## Requirements
 
 - Windows 10 or 11, x64
-- Firefox
+- Firefox 140 or newer
 - yt-dlp (plus ffmpeg if your script merges or converts)
 - A batch file that takes the URL as its first argument
 - To build from source: the .NET 9 SDK (the published host is self-contained and needs no .NET install)
@@ -36,9 +36,9 @@ A minimal batch file looks like this:
 
    To skip the picker, pass `-BatPath "C:\path\to\your.bat"`.
 
-3. Load the extension in Firefox: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `extension\manifest.json`.
+3. Install the extension in Firefox. From a release, download the `.xpi`, open `about:addons`, click the gear icon, choose **Install Add-on From File** and select it. It is signed by Mozilla, so it stays installed across restarts.
 
-Temporary add-ons are removed when Firefox restarts. For a permanent install, the extension has to be signed by Mozilla (a free unlisted submission on addons.mozilla.org), then installed from the signed `.xpi`. Developer Edition, Nightly and ESR can instead disable the signature requirement.
+   Building from source instead? Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `extension\manifest.json`. Temporary add-ons are removed when Firefox restarts.
 
 The installer works per user (no administrator rights). It copies the host to `%LOCALAPPDATA%\sendYT2yt_dlp_native`, writes `config.json` there with your batch file path, and registers the host under `HKCU\Software\Mozilla\NativeMessagingHosts\com.sendyt2ytdlp`.
 
