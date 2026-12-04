@@ -1,11 +1,12 @@
 {
   "manifest_version": 2,
   "name": "Send YouTube link to yt-dlp",
-  "version": "1.0.1",
-  "description": "Send a right-clicked YouTube link to the existing Windows yt-dlp batch file.",
+  "version": "1.1.0",
+  "description": "Send a YouTube link, or the video you are watching, to the existing Windows yt-dlp batch file.",
   "permissions": [
     "contextMenus",
-    "nativeMessaging"
+    "nativeMessaging",
+    "activeTab"
   ],
   "background": {
     "scripts": [
@@ -22,5 +23,13 @@
         ]
       }
     }
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "browser_action": {
+    "default_title": "Send to yt-dlp (choose download type)",
+    "default_icon": "icon.svg"
   }
 }

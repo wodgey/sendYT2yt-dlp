@@ -44,7 +44,13 @@ The installer works per user (no administrator rights). It copies the host to `%
 
 ## Usage
 
-Right-click a link to a YouTube video (`youtube.com`, `www.youtube.com`, `m.youtube.com` or `youtu.be`) and choose **Send to yt-dlp (choose download type)**. Your batch file opens in its own window.
+There are three ways to send a video. Each opens your batch file in its own window.
+
+- **Right-click a link** to a YouTube video (thumbnail, title or sidebar preview) and choose **Send to yt-dlp (choose download type)**.
+- **On a video page**, right-click the page background, or Shift+right-click the player (YouTube shows its own menu over the player, and Shift brings up Firefox's), and choose the same item.
+- **Click the toolbar button** on a YouTube video page. A green `OK` badge means the host accepted the link and a red `!` means it was rejected. If you can't see the button, pin it from the Extensions (puzzle) menu.
+
+Only `youtube.com`, `www.youtube.com`, `m.youtube.com` and `youtu.be` links are accepted.
 
 ## Changing the batch file
 
@@ -54,13 +60,15 @@ Run the installer again and pick the new file. Your previous batch file is never
 
 - Only `http` and `https` links on the four YouTube hosts above are accepted.
 - The URL is normalised and checked against a strict character allowlist before it is passed to `cmd.exe`, so a crafted link cannot inject commands.
+- The extension asks for `activeTab`, so it can read the current tab's URL only when you click the toolbar button or the menu item.
 - The host reads only the URL from Firefox's message. The batch file path comes from your local `config.json`.
 - Nothing is sent over the network by this project, and it needs no administrator rights.
 - The host executable is unsigned, so Windows SmartScreen may warn the first time it runs.
 
 ## Troubleshooting
 
-- **No menu item:** it only appears on links to the hosts listed above. Check that the extension is loaded in `about:debugging`, and that you are not in a private window (temporary add-ons don't run there by default).
+- **No menu item:** it appears on links to YouTube videos and on YouTube watch and Shorts pages. Check that the extension is loaded in `about:debugging`, and that you are not in a private window (temporary add-ons don't run there by default).
+- **The button flashes a red `!`:** the page is not a YouTube video page, or the host rejected the link. Check the console as described below.
 - **See what happened:** in `about:debugging`, click **Inspect** on the extension and open its Console. Lines starting with `[sendYT]` show the URL sent and the host's reply.
 - **`Native host configuration not found`:** run the installer again.
 - **`Configured batch file not found`:** the batch file was moved or renamed; run the installer again and pick it.
